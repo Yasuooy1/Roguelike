@@ -93,6 +93,7 @@ public class Enemy : MonoBehaviour
     public AudioClip hurtSound;
     public AudioClip deathSound;
 
+
     void Start()
     {
         currentHealth = maxHealth;
@@ -119,15 +120,17 @@ public class Enemy : MonoBehaviour
     }
     public void SetLoopDifficulty(bool isEndless, int currentLoop, int waveNumber)
     {
-        // ถ้ายังไม่เข้าประตูมิติ (รอบ 3 เวฟแรก) ใช้เลือดฐานเดิม (30 HP)
         if (!isEndless)
         {
             currentHealth = maxHealth;
             return;
         }
 
-        // เมื่อผ่านประตูมิติเข้า Loop แล้ว เพิ่มเลือดตามรอบ Loop + เวฟปัจจุบัน
-        int bonusHealth = (currentLoop * 30) + ((waveNumber - 1) * 15);
+        // 🌟 นับเฉพาะจำนวนเวฟที่เล่นใน Endless (เช่น เวฟ 4 = เวฟที่ 1 ของ Endless)
+        int endlessWaveCount = Mathf.Max(1, waveNumber - 3);
+
+        // 🌟 สูตรใหม่: เลือดเพิ่มตาม Loop ละ +5 และตาม Endless Wave ละ +3
+        int bonusHealth = (currentLoop * 5) + (endlessWaveCount * 3);
 
         maxHealth += bonusHealth;
         currentHealth = maxHealth;

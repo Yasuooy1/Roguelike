@@ -7,6 +7,10 @@ public class MainMenuController : MonoBehaviour
     [Header("UI Navigation สำหรับจอย")]
     public GameObject firstMenuButton; // 🌟 2. ลากปุ่ม Start Game มาใส่ช่องนี้ใน Unity
 
+    [Header("Room Transition Intro (Saferoom)")]
+    public string saferoomTitle = "SAFEROOM";
+    public string saferoomSubtitle = "TRAINING SANCTUARY";
+
     void Start()
     {
         // 🌟 3. สั่งให้จอยไปโฟกัสที่ปุ่มแรกทันทีตอนเปิดเมนู
@@ -20,15 +24,28 @@ public class MainMenuController : MonoBehaviour
     // ฟังก์ชันสำหรับปุ่ม Start
     public void ClickStartGame()
     {
-        // สั่งงานบอส (GameManager ตัวที่เป็นอมตะ) ให้เริ่มเกม
-        if (GameManager.instance != null)
+        RoomTransitionIntro intro = RoomTransitionIntro.instance;
+        if (intro == null)
         {
-            GameManager.instance.StartGameFromMenu();
+            GameObject introObj = new GameObject("RoomTransitionIntro");
+            intro = introObj.AddComponent<RoomTransitionIntro>();
         }
-        else
-        {
-            Debug.LogError("หา GameManager ไม่เจอครับ!");
-        }
+
+        intro.PlayIntro(
+            saferoomTitle,
+            saferoomSubtitle,
+            onMidpoint: () =>
+            {
+                if (GameManager.instance != null)
+                {
+                    GameManager.instance.StartGameFromMenu();
+                }
+                else
+                {
+                    Debug.LogError("หา GameManager ไม่เจอครับ!");
+                }
+            }
+        );
     }
 
     // ฟังก์ชันสำหรับปุ่มเข้าหน้า Stat

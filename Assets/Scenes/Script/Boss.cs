@@ -53,6 +53,7 @@ public class Boss : MonoBehaviour
     public Animator bossAnim;
     public GameObject backBlackhole;
     public GameObject blackholeProjectilePrefab;
+    public float blackholeBulletLifetime = 2.8f;
     public Transform firePoint;
 
     private Transform playerTransform;
@@ -212,7 +213,7 @@ public class Boss : MonoBehaviour
         if (!isEndless) return;
 
         // บอสอึดขึ้นรอบละ 100 HP
-        int bonusHealth = currentLoop * 200;
+        int bonusHealth = currentLoop * 100;
         maxHealth += bonusHealth;
         currentHealth = maxHealth;
     }
@@ -554,7 +555,8 @@ public class Boss : MonoBehaviour
             Vector2 dir = (playerTransform.position - firePoint.position).normalized;
             float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
             Quaternion rot = Quaternion.Euler(0, 0, angle);
-            Instantiate(blackholeProjectilePrefab, firePoint.position, rot);
+            GameObject bhProj = Instantiate(blackholeProjectilePrefab, firePoint.position, rot);
+            Destroy(bhProj, blackholeBulletLifetime);
         }
 
         isPullingPlayer = false;

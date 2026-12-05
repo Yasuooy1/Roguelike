@@ -595,6 +595,57 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 831782972}
   m_CullTransparentMesh: 1
+--- !u!1 &1161977103
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1161977105}
+  - component: {fileID: 1161977104}
+  m_Layer: 0
+  m_Name: RoomTransitionIntro
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1161977104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1161977103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c6de012137440e4d9a944ba04a42760, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fadeOutTime: 0.35
+  fadeInTime: 0.45
+  fadeColor: {r: 0, g: 0, b: 0, a: 1}
+  transitionSfx: {fileID: 0}
+  showStageBanner: 1
+  pixelFont: {fileID: 11400000, guid: d54aed27572cf874ba65b5c8ef99a7b3, type: 2}
+  bannerHoldTime: 1.4
+--- !u!4 &1161977105
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1161977103}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.384592, y: -2.265204, z: 0.51451796}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_RootOrder: 6
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1175626810
 GameObject:
   m_ObjectHideFlags: 0
@@ -625,6 +676,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   firstMenuButton: {fileID: 1948117292}
+  saferoomTitle: SAFEROOM
+  saferoomSubtitle: TRAINING ROOM
 --- !u!4 &1175626812
 Transform:
   m_ObjectHideFlags: 0
@@ -1057,6 +1110,8 @@ GameObject:
   - component: {fileID: 1800648293}
   - component: {fileID: 1800648297}
   - component: {fileID: 1800648298}
+  - component: {fileID: 1800648300}
+  - component: {fileID: 1800648299}
   m_Layer: 5
   m_Name: Exit
   m_TagString: Untagged
@@ -1290,6 +1345,34 @@ MonoBehaviour:
   audioSource: {fileID: 1800648297}
   hoverSound: {fileID: 8300000, guid: e765e49de51086c4fb70d94b8d6993c9, type: 3}
   clickSound: {fileID: 8300000, guid: 760a328596e0dca4b82ee0aae12b2978, type: 3}
+--- !u!114 &1800648299
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800648291}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96350e3be9bf533479b616855933c22a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  speed: 6
+--- !u!114 &1800648300
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800648291}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_EffectColor: {r: 1, g: 1, b: 1, a: 1}
+  m_EffectDistance: {x: 2, y: -2}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1821709404
 GameObject:
   m_ObjectHideFlags: 0
@@ -1643,6 +1726,8 @@ GameObject:
   - component: {fileID: 1948117294}
   - component: {fileID: 1948117297}
   - component: {fileID: 1948117298}
+  - component: {fileID: 1948117300}
+  - component: {fileID: 1948117299}
   m_Layer: 5
   m_Name: Start
   m_TagString: Untagged
@@ -1876,3 +1961,31 @@ MonoBehaviour:
   audioSource: {fileID: 1948117297}
   hoverSound: {fileID: 8300000, guid: e765e49de51086c4fb70d94b8d6993c9, type: 3}
   clickSound: {fileID: 8300000, guid: 760a328596e0dca4b82ee0aae12b2978, type: 3}
+--- !u!114 &1948117299
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1948117292}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96350e3be9bf533479b616855933c22a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  speed: 6
+--- !u!114 &1948117300
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1948117292}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_EffectColor: {r: 1, g: 1, b: 1, a: 1}
+  m_EffectDistance: {x: 2, y: -2}
+  m_UseGraphicAlpha: 1

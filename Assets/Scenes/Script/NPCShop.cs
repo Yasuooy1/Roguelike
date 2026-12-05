@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using System.Collections; // 🌟 เพิ่มสำหรับใช้ Coroutine
 
 public class NPCShop : MonoBehaviour
 {
@@ -11,6 +13,11 @@ public class NPCShop : MonoBehaviour
 
     [Header("ปุ่ม F ลอยบนหัว (Interact UI)")]
     public GameObject interactUI;
+
+    [Header("🌟 UI แจ้งเตือนเด้งกลางหน้าจอ (Popup Notice)")]
+    public GameObject popupPanel;     // วัตถุกรอบป๊อปอัปเด้ง
+    public Text popupText;            // ข้อความในป๊อปอัป
+    private Coroutine popupCoroutine;
 
     [Header("Item To Sell (ยาเลือด)")]
     public string potionName = "HealPotion";
@@ -24,13 +31,16 @@ public class NPCShop : MonoBehaviour
     public int manaPotionPrice = 15;
     public float manaPotionCooldown = 2f;
 
+    [Header("Item To Sell (คัมภีร์หยุดเวลา - ช่องกลาง)")]
+    public int recipePrice = 100;
+    public Button recipeBuyButton;
+
     private PlayerInventory playerInventory;
     private bool canInteract = false;
     private bool isShopOpen = false;
 
     void Start()
     {
-        // 🌟 ค้นหา Canvas อัตโนมัติถ้าช่องยังว่าง
         if (shopCanvas == null)
         {
             Transform canvasTrans = transform.Find("Shop Canvas");
@@ -47,18 +57,31 @@ public class NPCShop : MonoBehaviour
 
         if (shopCanvas != null) shopCanvas.SetActive(false);
         if (interactUI != null) interactUI.SetActive(false);
+        if (popupPanel != null) popupPanel.SetActive(false); // ซ่อนป๊อปอัปตอนเริ่ม
     }
 
     void Update()
     {
-        // ถ้าผู้เล่นอยู่ในระยะ และกดปุ่ม F
-        if (canInteract && Input.GetKeyDown(KeyCode.F))
+        Gamepad pad = Gamepad.current;
+        bool interactPressed = Input.GetKeyDown(KeyCode.F);
+        if (pad != null && pad.dpad.up.wasPressedThisFrame)
+        {
+            interactPressed = true;
+        }
+
+        if (canInteract && interactPressed)
+        {
+            ToggleShop();
+            return;
+        }
+
+        // กดปุ่ม B / Circle บนจอย หรือ ESC เพื่อปิดหน้าร้านค้าได้ทันที
+        if (isShopOpen && ((pad != null && pad.buttonEast.wasPressedThisFrame) || Input.GetKeyDown(KeyCode.Escape)))
         {
             ToggleShop();
         }
     }
 
-    // ฟังก์ชันเปิด/ปิดหน้าร้านค้า
     public void ToggleShop()
     {
         if (shopCanvas != null)
@@ -79,11 +102,16 @@ public class NPCShop : MonoBehaviour
                     messageText.text = "ยินดีต้อนรับ! ตอนนี้คุณมี " + currentSouls + " วิญญาณ\nต้องการซื้ออะไรดี?";
                 }
 
-                if (interactUI != null) interactUI.SetActive(false); // ซ่อนปุ่ม F ตอนเปิดร้าน
+                if (PlayerPrefs.GetInt("Unlock_Ultimate", 0) == 1 && recipeBuyButton != null)
+                {
+                    recipeBuyButton.interactable = false;
+                }
+
+                if (interactUI != null) interactUI.SetActive(false);
             }
             else
             {
-                if (interactUI != null && canInteract) interactUI.SetActive(true); // โชว์ปุ่ม F กลับมาถ้ายังยืนอยู่ใกล้
+                if (interactUI != null && canInteract) interactUI.SetActive(true);
             }
         }
     }
@@ -136,6 +164,62 @@ public class NPCShop : MonoBehaviour
         {
             messageText.text = "เงินไม่พอนะ!";
         }
+    }
+
+    public void BuyTimeStopRecipe()
+    {
+        if (PlayerPrefs.GetInt("Unlock_Ultimate", 0) == 1)
+        {
+            if (messageText != null) messageText.text = "คุณปลดล็อกคัมภีร์นี้ไปแล้ว!";
+            return;
+        }
+        int currentSouls = PlayerPrefs.GetInt("Player_Souls", 0);
+
+        if (currentSouls >= recipePrice)
+        {
+            PlayerPrefs.SetInt("Player_Souls", currentSouls - recipePrice);
+            PlayerPrefs.SetInt("Unlock_Ultimate", 1);
+            PlayerPrefs.Save();
+            
+
+            if (PlayerCombat.instance != null)
+            {
+                PlayerCombat.instance.UnlockUltimate();
+            }
+
+            if (recipeBuyButton != null) recipeBuyButton.interactable = false;
+
+            int remainingSouls = PlayerPrefs.GetInt("Player_Souls", 0);
+            if (messageText != null) messageText.text = "ซื้อคัมภีร์สำเร็จ! เหลือเงิน: " + remainingSouls + " Souls";
+
+            // 🌟 เรียกป๊อปอัปเด้งขึ้นมาบอกวิธีใช้งาน!
+            ShowPopupNotification(" Unlock UltimateSkill \n[Press V]");
+        }
+        else if (messageText != null)
+        {
+            messageText.text = "เงินไม่พอนะ!";
+        }
+    }
+
+    // 🌟 ฟังก์ชันสั่งป๊อปอัปเด้งขึ้นมา แล้วซ่อนเองเมื่อครบ 2.5 วินาที
+    public void ShowPopupNotification(string message)
+    {
+        if (popupPanel != null && popupText != null)
+        {
+            if (popupCoroutine != null) StopCoroutine(popupCoroutine);
+            popupCoroutine = StartCoroutine(PopupRoutine(message));
+        }
+    }
+
+    private IEnumerator PopupRoutine(string message)
+    {
+        popupText.text = message;
+        popupPanel.SetActive(true);
+
+        // ใช้ WaitForSecondsRealtime เพื่อให้เวลาเดินแม้เปิดหน้าร้านค้าอยู่ (Time.timeScale = 0)
+        yield return new WaitForSecondsRealtime(2.5f);
+
+        popupPanel.SetActive(false);
     }
 
     public void CloseShop()

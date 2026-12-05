@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2511598353693475105}
-  - component: {fileID: 8794538235388461354}
+  - component: {fileID: 1412300390949526961}
   m_Layer: 12
   m_Name: BuffIconContainer
   m_TagString: Untagged
@@ -34,10 +34,10 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -29.9, y: -73.7}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: 14.3, y: -126.9}
+  m_SizeDelta: {x: 200, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &8794538235388461354
+--- !u!114 &1412300390949526961
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -46,7 +46,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 181402619165324771}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
+  m_Script: {fileID: 11500000, guid: 8a8695521f0d02e499659fee002a26c2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   m_Padding:
@@ -55,14 +55,12 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 0
-  m_Spacing: 1
-  m_ChildForceExpandWidth: 0
-  m_ChildForceExpandHeight: 0
-  m_ChildControlWidth: 0
-  m_ChildControlHeight: 0
-  m_ChildScaleWidth: 0
-  m_ChildScaleHeight: 0
-  m_ReverseArrangement: 0
+  m_StartCorner: 0
+  m_StartAxis: 0
+  m_CellSize: {x: 48, y: 48}
+  m_Spacing: {x: 4, y: 4}
+  m_Constraint: 1
+  m_ConstraintCount: 3
 --- !u!1 &937882558384259795
 GameObject:
   m_ObjectHideFlags: 0
@@ -446,7 +444,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &7251072586935322328
 Transform:
   m_ObjectHideFlags: 0
@@ -1332,6 +1330,13 @@ MonoBehaviour:
   knockbackDuration: 0.2
   teleportDistance: 5
   teleportCooldown: 2
+  blinkVanishDuration: 0.08
+  blinkCameraLeadDuration: 0.16
+  blinkPostArrivalLock: 0.1
+  blinkWallOffset: 0.6
+  blinkEffectColor: {r: 0.55, g: 0.9, b: 1, a: 1}
+  blinkDepartureVfxPrefab: {fileID: 0}
+  blinkArrivalVfxPrefab: {fileID: 0}
   isInvincible: 0
   isActionLocked: 0
   anim: {fileID: 2205082392669096173}
@@ -1364,10 +1369,13 @@ MonoBehaviour:
   ultimateManaCost: 2
   bulletTimeVFX: {fileID: 8141469334566080549}
   ultimateDuration: 2.6
+  isUltimateUnlocked: 0
   fireCooldown: 1
   bulletSizeMultiplier: 1
   ultimateManaDiscount: 0
   bonusDamage: 0
+  maxTargetRange: 22
+  shootLockDuration: 0.35
   audioSource: {fileID: 266554665631505318}
   fireSound: {fileID: 8300000, guid: c5bc6d35563400c49ad02f3342748587, type: 3}
   lightningSound: {fileID: 8300000, guid: 19aebc8a7a2389e43a569a2572e87e81, type: 3}

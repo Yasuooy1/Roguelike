@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using System.Collections;
 
 [System.Serializable]
@@ -20,6 +21,7 @@ public class ActiveBuff
     public int stackCount;
     public bool isPermanent;
     public Sprite buffIcon;
+    [TextArea(2, 3)] public string description;
 }
 
 public class BuffManager : MonoBehaviour
@@ -48,6 +50,7 @@ public class BuffManager : MonoBehaviour
 
     private List<BuffCard> currentOptions = new List<BuffCard>();
     public List<ActiveBuff> currentActiveBuffs = new List<ActiveBuff>();
+    private static List<ActiveBuff> _persistedRunBuffs = new List<ActiveBuff>();
 
     private bool isSelectingBossBuff = false;
     private bool isProcessingChoice = false; // ตัวล็อกกันคลิกเบิ้ล
@@ -56,6 +59,71 @@ public class BuffManager : MonoBehaviour
     {
         instance = this;
         if (buffPanel != null) buffPanel.SetActive(false);
+    }
+
+    void Start()
+    {
+        string sceneName = SceneManager.GetActiveScene().name;
+        if (sceneName.Equals("Menu", System.StringComparison.OrdinalIgnoreCase) ||
+            sceneName.Equals("Saferoom", System.StringComparison.OrdinalIgnoreCase))
+        {
+            _persistedRunBuffs.Clear();
+            return;
+        }
+
+        if (_persistedRunBuffs.Count > 0)
+        {
+            StartCoroutine(RestorePersistedBuffsRoutine());
+        }
+    }
+
+    public static void ClearSavedBuffs()
+    {
+        _persistedRunBuffs.Clear();
+    }
+
+    private void SaveCurrentBuffsForNextRoom()
+    {
+        _persistedRunBuffs.Clear();
+        foreach (ActiveBuff b in currentActiveBuffs)
+        {
+            _persistedRunBuffs.Add(new ActiveBuff
+            {
+                buffName = b.buffName,
+                stackCount = b.stackCount,
+                isPermanent = b.isPermanent,
+                buffIcon = b.buffIcon,
+                description = b.description
+            });
+        }
+    }
+
+    private IEnumerator RestorePersistedBuffsRoutine()
+    {
+        // รอ 1 เฟรมให้ Player ถูก Spawn เรียบร้อยก่อนคืนค่าบัฟ
+        yield return null;
+
+        currentActiveBuffs.Clear();
+        foreach (ActiveBuff saved in _persistedRunBuffs)
+        {
+            ActiveBuff copy = new ActiveBuff
+            {
+                buffName = saved.buffName,
+                stackCount = saved.stackCount,
+                isPermanent = saved.isPermanent,
+                buffIcon = saved.buffIcon,
+                description = saved.description
+            };
+            currentActiveBuffs.Add(copy);
+
+            for (int i = 0; i < copy.stackCount; i++)
+            {
+                ApplyBuff(copy.buffName);
+            }
+        }
+
+        SaveCurrentBuffsForNextRoom();
+        UpdateBuffUI();
     }
 
     public void ShowBuffSelection(bool isBossWave = false)
@@ -104,6 +172,24 @@ public class BuffManager : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(null);
             EventSystem.current.SetSelectedGameObject(buffButtons[0].gameObject);
         }
+    }
+
+    public string GetBuffDescription(string buffName)
+    {
+        if (string.IsNullOrEmpty(buffName)) return "";
+        string target = buffName.Trim().ToLower();
+
+        if (normalBuffCards != null)
+        {
+            BuffCard found = normalBuffCards.Find(c => c.buffName != null && c.buffName.Trim().ToLower() == target);
+            if (found != null) return found.description;
+        }
+        if (bossBuffCards != null)
+        {
+            BuffCard found = bossBuffCards.Find(c => c.buffName != null && c.buffName.Trim().ToLower() == target);
+            if (found != null) return found.description;
+        }
+        return "";
     }
 
     public void SelectBuff(int buttonIndex)
@@ -158,11 +244,13 @@ public class BuffManager : MonoBehaviour
                 buffName = chosenBuffName,
                 stackCount = 1,
                 isPermanent = true,
-                buffIcon = currentOptions[buttonIndex].cardSprite
+                buffIcon = currentOptions[buttonIndex].cardSprite,
+                description = currentOptions[buttonIndex].description
             });
             ApplyBuff(chosenBuffName);
         }
 
+        SaveCurrentBuffsForNextRoom();
         UpdateBuffUI();
 
         buffPanel.SetActive(false);

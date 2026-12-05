@@ -8,6 +8,8 @@ public class ParallaxBackground : MonoBehaviour
 
     [Range(0f, 1f)]
     public float parallaxEffect; // ความช้า/เร็วตามใจชอบเลยครับ สมูทแน่นอน
+    [Tooltip("Tiny overlap to hide 1px seams between repeated background sprites.")]
+    public float seamOverlap = 0.02f;
 
     void Start()
     {
@@ -17,14 +19,14 @@ public class ParallaxBackground : MonoBehaviour
         SpriteRenderer sr = GetComponent<SpriteRenderer>();
         if (sr != null && sr.sprite != null)
         {
-            length = (sr.sprite.rect.width / sr.sprite.pixelsPerUnit) * transform.localScale.x;
+            length = Mathf.Max(0.5f, (sr.sprite.rect.width / sr.sprite.pixelsPerUnit) * Mathf.Abs(transform.lossyScale.x) - seamOverlap);
         }
         else
         {
             length = 20f;
         }
 
-        if (cam == null)
+        if (cam == null && Camera.main != null)
         {
             cam = Camera.main.gameObject;
         }
@@ -34,21 +36,23 @@ public class ParallaxBackground : MonoBehaviour
     {
         if (cam == null) return;
 
-        // 1. คำนวณการเคลื่อนที่ตาม Parallax แบบดั้งเดิมที่คุ้นเคย
-        float dist = cam.transform.position.x * parallaxEffect;
-        transform.position = new Vector3(startpos + dist, transform.position.y, transform.position.z);
+        float camX = cam.transform.position.x;
+        float dist = camX * parallaxEffect;
+        float targetX = startpos + dist;
+        float offset = camX - targetX;
 
-        // 2. เช็กระยะห่างจากกล้องแบบเรียลไทม์ (ตัดปัญหาเรื่องโหลดช้า/หน่วง)
-        float offset = cam.transform.position.x - transform.position.x;
-
-        // พอกล้องขยับเลยระยะของภาพ จะทำการวนลูปตำแหน่งทันทีอย่างไร้รอยต่อ
+        // อัปเดต startpos และ targetX ในเฟรมเดียวกันเลย ไม่กระตุก 1 เฟรม
         if (offset > length)
         {
             startpos += length;
+            targetX = startpos + dist;
         }
         else if (offset < -length)
         {
             startpos -= length;
+            targetX = startpos + dist;
         }
+
+        transform.position = new Vector3(targetX, transform.position.y, transform.position.z);
     }
 }

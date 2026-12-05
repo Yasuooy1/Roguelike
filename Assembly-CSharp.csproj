@@ -66,7 +66,9 @@
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_TextSelector_A.cs" />
     <Compile Include="Assets\Scenes\Script\PlayerSpawner.cs" />
     <Compile Include="Assets\Scenes\Script\UIFollowPlayer.cs" />
+    <Compile Include="Assets\Scenes\Script\IceGolemBoss.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\VertexShakeA.cs" />
+    <Compile Include="Assets\Scenes\Script\RoomTransitionIntro.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark04.cs" />
     <Compile Include="Assets\Scenes\Script\DummySummoner.cs" />
     <Compile Include="Assets\Scenes\Script\MonsterPuzzle.cs" />
@@ -80,10 +82,13 @@
     <Compile Include="Assets\Scenes\Script\PauseMenu.cs" />
     <Compile Include="Assets\Scenes\Script\PlayerSpawn.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\VertexShakeB.cs" />
+    <Compile Include="Assets\Scenes\Script\FrostBarrierVisual.cs" />
+    <Compile Include="Assets\Scenes\Script\RollingIceBall.cs" />
     <Compile Include="Assets\Scenes\Script\MenuButtonController.cs" />
     <Compile Include="Assets\Scenes\Script\ButtonJuice.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\EnvMapAnimator.cs" />
     <Compile Include="Assets\Scenes\Script\NPCShop.cs" />
+    <Compile Include="Assets\Scenes\Script\SFX2D.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_UiFrameRateCounter.cs" />
     <Compile Include="Assets\Scenes\Script\PlayerController.cs" />
     <Compile Include="Assets\Scenes\Script\SoulUI.cs" />
@@ -105,6 +110,8 @@
     <Compile Include="Assets\Scenes\Script\Boss.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_TextEventCheck.cs" />
     <Compile Include="Assets\Scenes\Script\PlayerCombat.cs" />
+    <Compile Include="Assets\Scenes\Script\UIGlowPulse.cs" />
+    <Compile Include="Assets\Scenes\Script\MeltableIceWall.cs" />
     <Compile Include="Assets\Scenes\Script\WaveManager.cs" />
     <Compile Include="Assets\Scenes\GameManager.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\ShaderPropAnimator.cs" />
@@ -115,21 +122,26 @@
     <Compile Include="Assets\Scenes\Script\LaserDamage.cs" />
     <Compile Include="Assets\Scenes\Script\FlyingEnemy.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\WarpTextExample.cs" />
+    <Compile Include="Assets\Scenes\Script\GoblinArrow.cs" />
     <Compile Include="Assets\Scenes\Script\UltimateSkill.cs" />
     <Compile Include="Assets\SelfDestruct.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_DigitValidator.cs" />
     <Compile Include="Assets\Scenes\Script\ArrowIndicator.cs" />
     <Compile Include="Assets\Scenes\Script\BuffIconUI.cs" />
+    <Compile Include="Assets\Scenes\Script\GoblinEnemy.cs" />
     <Compile Include="Assets\Scenes\Script\GameFeelManager.cs" />
     <Compile Include="Assets\Scenes\Script\Soul.cs" />
+    <Compile Include="Assets\Scenes\Script\SnowfallEffect.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark02.cs" />
     <Compile Include="Assets\Scenes\Script\DamagePopup.cs" />
     <Compile Include="Assets\Scenes\Script\ItemPickup.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TextMeshSpawner.cs" />
+    <Compile Include="Assets\Scenes\Script\IceSpikeHazard.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark03.cs" />
     <Compile Include="Assets\Scenes\Script\HealthBarUI.cs" />
     <Compile Include="Assets\Scenes\Script\PlayerMana.cs" />
     <Compile Include="Assets\Scenes\Script\SpellMixer.cs" />
+    <Compile Include="Assets\Scenes\Script\PenguinEnemy.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_FrameRateCounter.cs" />
     <Compile Include="Assets\Scenes\Script\UpgradeShrine.cs" />
     <Compile Include="Assets\Scenes\Script\EnergyOrb.cs" />
@@ -137,12 +149,14 @@
     <Compile Include="Assets\Scenes\Script\BuffManager.cs" />
     <Compile Include="Assets\Scenes\Script\BossFightUI.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_TextEventHandler.cs" />
+    <Compile Include="Assets\Scenes\Script\ScoreManager.cs" />
     <Compile Include="Assets\Scenes\Script\PlayerHealth.cs" />
     <Compile Include="Assets\Scenes\Script\LightFlicker.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_TextSelector_B.cs" />
     <Compile Include="Assets\Scenes\Script\AutoSelectButton.cs" />
     <Compile Include="Assets\Scenes\AuraEffect.cs" />
     <Compile Include="Assets\Scenes\Script\MerchantInteract.cs" />
+    <Compile Include="Assets\Scenes\Script\SaferoomTutorialManager.cs" />
     <Compile Include="Assets\Scenes\Script\MainMenuController.cs" />
     <Compile Include="Assets\Scenes\Script\LevelGenerator.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\DropdownSample.cs" />
@@ -159,7 +173,6 @@
     <Compile Include="Assets\Scenes\Script\BossHealthUI.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark01.cs" />
     <Compile Include="Assets\Scenes\Script\UpgradeManager.cs" />
-    <Compile Include="Assets\Scenes\Script\ScoreManager.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\TextMesh Pro\Shaders\TMPro.cginc" />
@@ -452,6 +465,9 @@
     </Reference>
     <Reference Include="Newtonsoft.Json">
       <HintPath>Library\PackageCache\com.unity.nuget.newtonsoft-json@3.0.2\Runtime\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="nunit.framework">
+      <HintPath>Library\PackageCache\com.unity.ext.nunit@2.0.3\net40\unity-custom\nunit.framework.dll</HintPath>
     </Reference>
     <Reference Include="netstandard">
       <HintPath>C:\Program Files\Unity\Hub\Editor\2021.3.11f1\Editor\Data\NetStandard\ref\2.1.0\netstandard.dll</HintPath>

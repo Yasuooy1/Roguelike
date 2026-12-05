@@ -160,6 +160,7 @@ MonoBehaviour:
   dashTime: 0.35
   attackCooldown: 2
   maxHealth: 30
+  currentHealth: 0
   isBroken: 0
   breakDuration: 2
   knockbackForce: 5
@@ -183,7 +184,7 @@ MonoBehaviour:
   dropItems:
   - {fileID: 4328854937533333145, guid: 1051788e5e501f144b096fdfb676415c, type: 3}
   - {fileID: 2775678723760842178, guid: ade50805a5ec1224fbfaf2263f50c65d, type: 3}
-  dropChance: 20
+  dropChance: 40
   soulPrefab: {fileID: 8376125546898566822, guid: bacb3f3616533d848a35ea1ab2b31edd, type: 3}
   soulAmount: 2
   audioSource: {fileID: -7316037011308483997}

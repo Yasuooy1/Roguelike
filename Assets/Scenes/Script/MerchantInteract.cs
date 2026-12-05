@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class MerchantInteract : MonoBehaviour
 {
@@ -16,8 +17,17 @@ public class MerchantInteract : MonoBehaviour
 
     void Update()
     {
-        // ถ้าผู้เล่นอยู่ในระยะ และกดปุ่ม F
-        if (canInteract && Input.GetKeyDown(KeyCode.F))
+        // ถ้ามี NPCShop อยู่บนตัวเดียวกันให้ NPCShop จัดการปุ่มเปิด/ปิดเอง (กันกดเบิ้ลเฟรมเดียว)
+        if (shop != null) return;
+
+        Gamepad pad = Gamepad.current;
+        bool interactPressed = Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.E);
+        if (pad != null && (pad.dpad.up.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame))
+        {
+            interactPressed = true;
+        }
+
+        if (canInteract && interactPressed)
         {
             OpenShop();
         }

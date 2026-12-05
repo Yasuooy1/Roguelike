@@ -20,6 +20,17 @@ public class FlyingEnemy : MonoBehaviour
     private bool isOnCooldown = false;
     private Vector3 startPos;
 
+    // 🌟 รายการค้างคาวทั้งหมดที่กำลังบินอยู่ เพื่อใช้คำนวณการผลักแยก (Flocking Separation)
+    public static List<FlyingEnemy> activeBats = new List<FlyingEnemy>();
+
+    [Header("🦇 ระบบป้องกันการบินซ้อนทับ (Separation & Variation)")]
+    public float separationDistance = 2.2f;    // รัศมีตรวจจับและผลักแยกเมื่อเข้าใกล้กัน
+    public float separationStrength = 4.0f;    // ความแรงในการผลักแยกออกจากกัน
+    private float orbitDirection = 1f;         // ทิศทางการบินวน (1 = ทวนเข็ม, -1 = ตามเข็ม)
+    private float baseHeight = 2.2f;           // ความสูงฐานสุ่ม เพื่อให้บินคนละระดับ ไม่ซ้อนทับกัน
+    private float heightBobRadius = 0.6f;      // ระยะสวิงความสูงของวงโคจร
+    private Canvas orbCanvas;
+
     // 🌟 บัตรคิวส่วนกลาง: ป้องกันค้างคาวพุ่งพร้อมกัน
     private static float nextGlobalSwoopTime = 0f;
 
@@ -65,6 +76,24 @@ public class FlyingEnemy : MonoBehaviour
     public AudioClip hurtSound;
     public AudioClip deathSound;
 
+    void OnEnable()
+    {
+        if (!activeBats.Contains(this))
+        {
+            activeBats.Add(this);
+        }
+    }
+
+    void OnDisable()
+    {
+        activeBats.Remove(this);
+    }
+
+    void OnDestroy()
+    {
+        activeBats.Remove(this);
+    }
+
     void Start()
     {
         currentHealth = maxHealth;
@@ -75,10 +104,23 @@ public class FlyingEnemy : MonoBehaviour
         rb.gravityScale = 0f;
         startPos = transform.position;
 
-        // 🌟 สุ่มตำแหน่งเริ่มต้นของวงโคจร และรัศมีการบิน
-        // ทำให้ค้างคาวแต่ละตัวบินแยกกัน ไม่ซ้อนทับเป็นก้อนเดียว
-        orbitAngle = Random.Range(0f, 360f);
-        orbitRadius = Random.Range(3.5f, 5.5f);
+        if (puzzleCanvas != null)
+        {
+            orbCanvas = puzzleCanvas.GetComponent<Canvas>();
+            if (orbCanvas != null)
+            {
+                orbCanvas.overrideSorting = true;
+            }
+        }
+
+        // 🌟 สุ่มตำแหน่งเริ่มต้น, รัศมี, ความเร็ว, ทิศทาง และระดับความสูง
+        // ทำให้ค้างคาวแต่ละตัวบินคนละระดับ คนละเลน และไม่ซ้อนทับเป็นก้อนเดียว
+        orbitAngle = Random.Range(0f, Mathf.PI * 2f);
+        orbitRadius = Random.Range(3.5f, 5.8f);
+        orbitSpeed = Random.Range(1.8f, 2.6f);
+        orbitDirection = (Random.value > 0.5f) ? 1f : -1f;
+        baseHeight = Random.Range(1.8f, 3.4f);
+        heightBobRadius = Random.Range(0.4f, 0.8f);
 
         GenerateRandomPuzzle();
 
@@ -94,15 +136,17 @@ public class FlyingEnemy : MonoBehaviour
     }
     public void SetLoopDifficulty(bool isEndless, int currentLoop, int waveNumber)
     {
-        // ถ้ายังไม่เข้าประตูมิติ ใช้เลือดฐานเดิม (15 HP)
         if (!isEndless)
         {
             currentHealth = maxHealth;
             return;
         }
 
-        // ค้างคาวเลือดน้อยกว่ามอนพื้น เพิ่มตามสเกลที่เหมาะสม (+10 ต่อ Loop, +5 ต่อเวฟ)
-        int bonusHealth = (currentLoop * 20) + ((waveNumber - 1) * 10);
+        // 🌟 นับเฉพาะจำนวนเวฟที่เล่นใน Endless (เช่น เวฟ 4 = เวฟที่ 1 ของ Endless)
+        int endlessWaveCount = Mathf.Max(1, waveNumber - 3);
+
+        // 🌟 สูตรใหม่: เลือดเพิ่มตาม Loop ละ +5 และตาม Endless Wave ละ +3
+        int bonusHealth = (currentLoop * 5) + (endlessWaveCount * 3);
 
         maxHealth += bonusHealth;
         currentHealth = maxHealth;
@@ -129,9 +173,49 @@ public class FlyingEnemy : MonoBehaviour
         if (puzzleCanvas != null) puzzleCanvas.SetActive(true);
     }
 
+    // 🌟 คำนวณแรงผลักแยกจากค้างคาวตัวอื่น เพื่อป้องกันการบินทับซ้อนกัน (Flocking Separation)
+    private Vector3 CalculateSeparation()
+    {
+        Vector3 push = Vector3.zero;
+        int neighborCount = 0;
+
+        for (int i = 0; i < activeBats.Count; i++)
+        {
+            FlyingEnemy other = activeBats[i];
+            if (other == null || other == this || other.isDead || other.isBroken) continue;
+
+            float dist = Vector2.Distance(transform.position, other.transform.position);
+            if (dist < separationDistance && dist > 0.001f)
+            {
+                Vector3 away = (transform.position - other.transform.position);
+                float force = (separationDistance - dist) / separationDistance;
+                push += away.normalized * force;
+                neighborCount++;
+            }
+        }
+
+        if (neighborCount > 0)
+        {
+            push /= neighborCount;
+        }
+
+        return push;
+    }
+
     void Update()
     {
         if (isDead || isBroken) return;
+
+        // 🌟 อัปเดต Sorting Order ตามระดับแกน Y แบบไดนามิก ให้ตัวที่อยู่ข้างหน้า/ล่าง บังตัวที่อยู่ข้างหลัง/บน อย่างเป็นธรรมชาติ
+        if (spriteRenderer != null)
+        {
+            int dynamicOrder = 100 - Mathf.RoundToInt(transform.position.y * 10f);
+            spriteRenderer.sortingOrder = dynamicOrder;
+            if (orbCanvas != null)
+            {
+                orbCanvas.sortingOrder = dynamicOrder + 1;
+            }
+        }
 
         if (player == null)
         {
@@ -146,15 +230,20 @@ public class FlyingEnemy : MonoBehaviour
 
             if (distanceToPlayer <= detectRange)
             {
-                orbitAngle += orbitSpeed * Time.deltaTime;
+                // หมุนตามทิศทางและความเร็วเฉพาะตัวของค้างคาวแต่ละตัว
+                orbitAngle += orbitSpeed * orbitDirection * Time.deltaTime;
 
-                // 🌟 ใช้รัศมีวงโคจร (orbitRadius) ที่สุ่มไว้ ทำให้วงการบินแตกต่างกัน
+                // 🌟 ใช้ baseHeight และ orbitRadius ที่สุ่มไว้ ทำให้วงการบินและความสูงแตกต่างกัน
                 float offsetX = Mathf.Cos(orbitAngle) * orbitRadius;
-                float offsetY = Mathf.Abs(Mathf.Sin(orbitAngle)) * (orbitRadius * 0.4f) + 1.8f;
+                float offsetY = Mathf.Abs(Mathf.Sin(orbitAngle)) * heightBobRadius + baseHeight;
 
                 Vector3 targetPos = player.position + new Vector3(offsetX, offsetY, 0);
 
-                transform.position = Vector3.MoveTowards(transform.position, targetPos, orbitSpeed * 2f * Time.deltaTime);
+                Vector3 moveStep = Vector3.MoveTowards(transform.position, targetPos, orbitSpeed * 2.2f * Time.deltaTime);
+
+                // 🌟 ผลักแยกออกจากค้างคาวตัวอื่น ป้องกันการบินซ้อนทับกัน
+                Vector3 separation = CalculateSeparation() * (separationStrength * Time.deltaTime);
+                transform.position = moveStep + separation;
 
                 if (player.position.x < transform.position.x) transform.localScale = new Vector3(1, 1, 1);
                 else transform.localScale = new Vector3(-1, 1, 1);
@@ -169,7 +258,10 @@ public class FlyingEnemy : MonoBehaviour
             }
             else
             {
-                transform.position = Vector3.MoveTowards(transform.position, startPos, flySpeed * Time.deltaTime);
+                Vector3 moveStep = Vector3.MoveTowards(transform.position, startPos, flySpeed * Time.deltaTime);
+                Vector3 separation = CalculateSeparation() * (separationStrength * Time.deltaTime);
+                transform.position = moveStep + separation;
+
                 if (startPos.x < transform.position.x) transform.localScale = new Vector3(1, 1, 1);
                 else transform.localScale = new Vector3(-1, 1, 1);
             }
@@ -215,6 +307,16 @@ public class FlyingEnemy : MonoBehaviour
 
         spriteRenderer.color = Color.white;
         yield return new WaitForSeconds(0.3f);
+
+        // 🌟 อัปเดตมุม orbit ให้สอดคล้องกับตำแหน่งปัจจุบันหลังจากโฉบ เพื่อให้บินกลับขึ้นไปอย่างนุ่มนวล
+        if (player != null)
+        {
+            Vector2 dirFromPlayer = transform.position - player.position;
+            if (dirFromPlayer.sqrMagnitude > 0.01f)
+            {
+                orbitAngle = Mathf.Atan2(dirFromPlayer.y, dirFromPlayer.x);
+            }
+        }
 
         isSwooping = false;
 
@@ -293,6 +395,17 @@ public class FlyingEnemy : MonoBehaviour
             isBroken = false;
             spriteRenderer.color = Color.white;
             rb.gravityScale = 0f;
+            rb.velocity = Vector2.zero;
+
+            if (player != null)
+            {
+                Vector2 dirFromPlayer = transform.position - player.position;
+                if (dirFromPlayer.sqrMagnitude > 0.01f)
+                {
+                    orbitAngle = Mathf.Atan2(dirFromPlayer.y, dirFromPlayer.x);
+                }
+            }
+
             GenerateRandomPuzzle();
         }
     }
@@ -311,6 +424,7 @@ public class FlyingEnemy : MonoBehaviour
     {
         if (isDead) return;
         isDead = true;
+        activeBats.Remove(this);
         Collider2D col = GetComponent<Collider2D>();
         if (col != null) col.enabled = false;
 

@@ -24,10 +24,18 @@ public class MenuButtonController : MonoBehaviour, ISelectHandler, IDeselectHand
         }
     }
 
+    void OnDisable()
+    {
+        // ล้างค่าเมื่อปุ่มถูกซ่อนหรือปิดหน้าต่าง กันโฟกัสค้าง
+        if (lastSelectedButton == gameObject)
+        {
+            lastSelectedButton = null;
+        }
+    }
+
     void Update()
     {
-        // ถ้าเมาส์คลิกพื้นที่ว่างแล้วหลุดโฟกัส ให้ดึงกลับมาที่ปุ่มนี้ถ้ามันเคยถูกเลือกอยู่
-        if (EventSystem.current.currentSelectedGameObject == null && lastSelectedButton != null && lastSelectedButton.activeInHierarchy)
+        if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null && lastSelectedButton != null && lastSelectedButton.activeInHierarchy)
         {
             EventSystem.current.SetSelectedGameObject(lastSelectedButton);
         }

@@ -4,6 +4,7 @@ public class BossBullet : MonoBehaviour
 {
     public float speed = 5f;
     public int damage = 1;
+    public float lifetime = 2.6f;
 
     [Header("ดรอปพลังงานตอนชนพื้น")]
     public GameObject energyOrbPrefab; // 🌟 ลาก Prefab EnergyOrb มาใส่ช่องนี้!
@@ -11,7 +12,7 @@ public class BossBullet : MonoBehaviour
     void Start()
     {
         GetComponent<Rigidbody2D>().velocity = transform.up * speed;
-        Destroy(gameObject, 5f);
+        Destroy(gameObject, lifetime);
     }
 
     void OnTriggerEnter2D(Collider2D hitInfo)

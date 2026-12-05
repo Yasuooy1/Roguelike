@@ -15,6 +15,7 @@ public class Bullet : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        rb.gravityScale = 0f;
         rb.velocity = transform.right * speed;
     }
 
@@ -60,6 +61,50 @@ public class Bullet : MonoBehaviour
                 isCorrectPuzzle = boss.CheckPuzzleBullet(puzzleRecipe, (int)damage);
             }
             else boss.TakeDamage((int)damage);
+        }
+
+        // 3.5 เช็กมอนสเตอร์เพนกวิน
+        PenguinEnemy penguin = hitInfo.GetComponentInParent<PenguinEnemy>();
+        if (penguin != null && !hitEnemy)
+        {
+            hitEnemy = true;
+            if (isPuzzleBullet && !penguin.isBroken)
+            {
+                isCorrectPuzzle = penguin.CheckPuzzleBullet(puzzleRecipe, (int)damage);
+            }
+            else penguin.TakeDamage((int)damage);
+        }
+
+        // 3.6 เช็กมอนสเตอร์กอบลิน (ธนู)
+        GoblinEnemy goblin = hitInfo.GetComponentInParent<GoblinEnemy>();
+        if (goblin != null && !hitEnemy)
+        {
+            hitEnemy = true;
+            if (isPuzzleBullet && !goblin.isBroken)
+            {
+                isCorrectPuzzle = goblin.CheckPuzzleBullet(puzzleRecipe, (int)damage);
+            }
+            else goblin.TakeDamage((int)damage);
+        }
+
+        // 3.7 เช็กบอสโกเลมน้ำแข็ง
+        IceGolemBoss iceGolem = hitInfo.GetComponentInParent<IceGolemBoss>();
+        if (iceGolem != null && !hitEnemy)
+        {
+            hitEnemy = true;
+            if (isPuzzleBullet && !iceGolem.isBroken)
+            {
+                isCorrectPuzzle = iceGolem.CheckPuzzleBullet(puzzleRecipe, (int)damage);
+            }
+            else iceGolem.TakeDamage((int)damage);
+        }
+
+        // 3.8 เช็กกำแพงน้ำแข็งของบอส (ละลายด้วยกระสุนที่มีธาตุไฟ)
+        MeltableIceWall iceWall = hitInfo.GetComponentInParent<MeltableIceWall>();
+        if (iceWall != null && !hitEnemy)
+        {
+            hitEnemy = true;
+            isCorrectPuzzle = iceWall.TryMelt(puzzleRecipe);
         }
 
         // 4. สรุปผลลัพธ์หลังชน

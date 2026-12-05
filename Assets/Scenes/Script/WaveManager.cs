@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using TMPro;
 
 public class WaveManager : MonoBehaviour
@@ -14,15 +15,23 @@ public class WaveManager : MonoBehaviour
     [Header("ตั้งค่าเวฟ (Wave Settings)")]
     public int totalWaves = 1; // ตั้งไว้ 1 สำหรับเทสต์
     private int currentWave = 0;
+    private int currentWaveInRoom = 0;
 
-    [Header("ศัตรูแยกตามเวฟ (Tutorial)")]
+    [Header("ศัตรูแยกตามเวฟ (ห้อง 1 / Tutorial)")]
     public GameObject[] wave1Enemies;
     public GameObject[] wave2Enemies;
     public GameObject[] wave3Enemies;
     public GameObject[] normalEnemies;
 
-    [Header("บอส")]
+    [Header("บอส (ห้อง 1)")]
     public GameObject bossPrefab;
+
+    [Header("ศัตรูแยกตามเวฟ (ห้อง 2 - น้ำแข็ง)")]
+    public bool isRoom2Scene = false; // ติ๊กถูกถ้า WaveManager นี้อยู่ใน Scene map2
+    public GameObject[] room2Wave1Enemies; // เช่น เพนกวิน
+    public GameObject[] room2Wave2Enemies; // เช่น กอบลิน
+    public GameObject[] room2Wave3Enemies; // เช่น เพนกวิน + กอบลิน
+    public GameObject room2BossPrefab;     // บอสโกเลมน้ำแข็ง
 
     [Header("จุดเกิดศัตรู (Spawn Points)")]
     public Transform[] spawnPoints;
@@ -50,13 +59,21 @@ public class WaveManager : MonoBehaviour
     public Transform portalSpawnPoint;
     private GameObject currentPortalInstance;
 
+    [Header("🌟 อินโทรเปลี่ยนห้อง (Room Transition)")]
+    public bool loadNextSceneOnWarp = true;
+    public string nextRoomSceneName = ""; // ถ้าปล่อยว่างไว้: จาก map1 จะไป map2 อัตโนมัติ
+    public string winSceneName = "Win";   // ชื่อ Scene หน้าชนะเมื่อจบห้อง 2
+    public string room1Title = "STAGE 1";
+    public string room1Subtitle = "ANCIENT DUNGEON";
+    public string room2Title = "STAGE 2";
+    public string room2Subtitle = "FROZEN CAVERN";
+    public GameObject room2SnowfallObject; // ลาก Snowfall มาใส่เพื่อให้เปิดอัตโนมัติเมื่อเข้าห้อง 2
+
     public bool gameStarted = false;
     public GameObject startTrigger;
 
     [Header("สถานะปัจจุบัน (ห้ามแก้)")]
-   
     public int loopCount = 0; // 🌟 เพิ่มตัวแปรนับรอบ Loop
-
 
     void Awake()
     {
@@ -80,6 +97,7 @@ public class WaveManager : MonoBehaviour
             isWaitingForReward = false;
             isSpawning = false;
             currentWave = 0;
+            currentWaveInRoom = 0;
             hasClearedFirstBoss = false; // เริ่มเกมใหม่ รีเซ็ตสถานะบอส
             loopCount = 0; //
             aliveEnemies.Clear();
@@ -100,16 +118,20 @@ public class WaveManager : MonoBehaviour
             isWaitingForReward = true;
 
             if (currentWave < totalWaves)
-            {
                 OnWaveClear();
-            }
             else if (!isBossSpawned)
-            {
                 OnWaveClear();
-            }
             else
             {
                 if (BuffManager.instance != null) BuffManager.instance.OnWaveEnded();
+
+                // 🌟 ถ้าชนะบอสห้อง 2 แล้ว ให้ขึ้นหน้า VICTORY แทนการย้อนกลับไปห้อง 1
+                if (UseRoom2Pools())
+                {
+                    isRoomCleared = true;
+                    TriggerVictory();
+                    return;
+                }
 
                 GameObject shrine = Instantiate(upgradeShrinePrefab, spawnPoint.position, Quaternion.identity);
                 UpgradeShrine shrineScript = shrine.GetComponent<UpgradeShrine>();
@@ -146,33 +168,42 @@ public class WaveManager : MonoBehaviour
         }
     }
 
+    private bool UseRoom2Pools()
+    {
+        return isRoom2Scene || (loopCount % 2 == 1);
+    }
+
     IEnumerator StartNextWave()
     {
         isSpawning = true;
         currentWave++;
-        if (ScoreManager.instance != null) ScoreManager.instance.UpdateWave(currentWave);
+        currentWaveInRoom++;
         UpdateWaveUI();
 
         yield return new WaitForSeconds(2f);
 
         int enemiesToSpawn = currentWave + 2;
+        int waveInRoom = currentWaveInRoom;
         GameObject[] currentEnemyPool;
 
-        // 🌟 ถ้ารอบแรกยังไม่เจอ Boss ให้ใช้ระบบแยกเวฟ 1, 2, 3 ตามปกติ
-        // แต่ถ้าผ่านบอสตัวแรกมาแล้ว (Endless Loop) จะดึงจาก normalEnemies มาคละกันทุกเวฟยาวๆ
-        if (hasClearedFirstBoss)
+        if (UseRoom2Pools())
         {
-            currentEnemyPool = normalEnemies;
+            if (waveInRoom == 1) currentEnemyPool = room2Wave1Enemies;
+            else if (waveInRoom == 2) currentEnemyPool = room2Wave2Enemies;
+            else currentEnemyPool = room2Wave3Enemies;
+
+            if (currentEnemyPool == null || currentEnemyPool.Length == 0)
+                currentEnemyPool = (room2Wave3Enemies != null && room2Wave3Enemies.Length > 0) ? room2Wave3Enemies : normalEnemies;
         }
         else
         {
-            if (currentWave == 1) currentEnemyPool = wave1Enemies;
-            else if (currentWave == 2) currentEnemyPool = wave2Enemies;
-            else if (currentWave == 3) currentEnemyPool = wave3Enemies;
+            if (waveInRoom == 1) currentEnemyPool = wave1Enemies;
+            else if (waveInRoom == 2) currentEnemyPool = wave2Enemies;
+            else if (waveInRoom == 3) currentEnemyPool = wave3Enemies;
             else currentEnemyPool = normalEnemies;
         }
 
-        if (currentEnemyPool.Length == 0) currentEnemyPool = normalEnemies;
+        if (currentEnemyPool == null || currentEnemyPool.Length == 0) currentEnemyPool = normalEnemies;
 
         Transform playerPos = GameObject.FindGameObjectWithTag("Player").transform;
         float centerX = (playerPos != null) ? playerPos.position.x : 0f;
@@ -182,11 +213,11 @@ public class WaveManager : MonoBehaviour
             GameObject randomEnemy = currentEnemyPool[Random.Range(0, currentEnemyPool.Length)];
             Transform chosenPoint = spawnPoints[Random.Range(0, spawnPoints.Length)];
 
-            if (!hasClearedFirstBoss && currentWave == 1)
+            if (currentWave == 1)
             {
                 foreach (Transform pt in spawnPoints) { if (pt.position.x > centerX) { chosenPoint = pt; break; } }
             }
-            else if (!hasClearedFirstBoss && currentWave == 2)
+            else if (currentWave == 2)
             {
                 foreach (Transform pt in spawnPoints) { if (pt.position.x < centerX) { chosenPoint = pt; break; } }
             }
@@ -195,8 +226,8 @@ public class WaveManager : MonoBehaviour
 
             if (warningDirectionText != null)
             {
-                string direction = (chosenPoint.position.x < centerX) ? "ซ้าย" : "ขวา";
-                warningDirectionText.text = "ระวัง ศัตรูมาทาง" + direction;
+                string direction = (chosenPoint.position.x < centerX) ? "LEFT" : "RIGHT";
+                warningDirectionText.text = "WARNING: ENEMIES FROM THE " + direction;
                 warningDirectionText.gameObject.SetActive(true);
             }
 
@@ -210,7 +241,8 @@ public class WaveManager : MonoBehaviour
 
             GameObject spawnedEnemy = Instantiate(randomEnemy, chosenPoint.position, Quaternion.identity);
             if (ArrowIndicator.instance != null) ArrowIndicator.instance.ClearTarget();
-            // 🌟 เช็กมอนสเตอร์เดินพื้น
+
+            // 🌟 เช็กมอนสเตอร์เดินพื้น (โครงกระดูก)
             Enemy enemyScript = spawnedEnemy.GetComponent<Enemy>();
             if (enemyScript != null)
             {
@@ -222,14 +254,25 @@ public class WaveManager : MonoBehaviour
             {
                 flyingEnemyScript.SetLoopDifficulty(hasClearedFirstBoss, loopCount, currentWave);
             }
-            
-
-            
-            if (enemyScript != null) enemyScript.SetTutorialWave(currentWave, i);
+            // 🌟 เช็กมอนสเตอร์เพนกวิน
+            PenguinEnemy penguinScript = spawnedEnemy.GetComponent<PenguinEnemy>();
+            if (penguinScript != null)
+            {
+                penguinScript.SetTutorialWave(currentWave, i);
+                penguinScript.SetLoopDifficulty(hasClearedFirstBoss, loopCount, currentWave);
+            }
+            // 🌟 เช็กมอนสเตอร์กอบลิน (ธนู)
+            GoblinEnemy goblinScript = spawnedEnemy.GetComponent<GoblinEnemy>();
+            if (goblinScript != null)
+            {
+                goblinScript.SetTutorialWave(currentWave, i);
+                goblinScript.SetLoopDifficulty(hasClearedFirstBoss, loopCount, currentWave);
+            }
 
             aliveEnemies.Add(spawnedEnemy);
             yield return new WaitForSeconds(0.5f);
         }
+
         isSpawning = false;
     }
 
@@ -240,7 +283,7 @@ public class WaveManager : MonoBehaviour
 
         if (warningDirectionText != null)
         {
-            warningDirectionText.text = "คำเตือน บอสปรากฏตัว";
+            warningDirectionText.text = "WARNING: BOSS APPROACHING!";
             warningDirectionText.color = Color.red;
             warningDirectionText.gameObject.SetActive(true);
         }
@@ -259,12 +302,18 @@ public class WaveManager : MonoBehaviour
         yield return new WaitForSeconds(1.5f);
         if (warning != null) Destroy(warning);
 
-        GameObject spawnedBoss = Instantiate(bossPrefab, bossPoint.position, Quaternion.identity);
+        GameObject chosenBossPrefab = (UseRoom2Pools() && room2BossPrefab != null) ? room2BossPrefab : bossPrefab;
+        GameObject spawnedBoss = Instantiate(chosenBossPrefab, bossPoint.position, Quaternion.identity);
         aliveEnemies.Add(spawnedBoss);
         Boss bossScript = spawnedBoss.GetComponent<Boss>();
         if (bossScript != null)
         {
             bossScript.SetLoopDifficulty(hasClearedFirstBoss, loopCount);
+        }
+        IceGolemBoss iceGolemScript = spawnedBoss.GetComponent<IceGolemBoss>();
+        if (iceGolemScript != null)
+        {
+            iceGolemScript.SetLoopDifficulty(hasClearedFirstBoss, loopCount);
         }
 
         BossCutscene cutsceneManager = FindObjectOfType<BossCutscene>();
@@ -273,6 +322,25 @@ public class WaveManager : MonoBehaviour
         isSpawning = false;
     }
 
+    private void TriggerVictory()
+    {
+        BuffManager.ClearSavedBuffs();
+
+        RoomTransitionIntro intro = RoomTransitionIntro.instance;
+        if (intro == null)
+        {
+            GameObject introObj = new GameObject("RoomTransitionIntro");
+            intro = introObj.AddComponent<RoomTransitionIntro>();
+        }
+
+        string targetScene = (!string.IsNullOrEmpty(winSceneName) && Application.CanStreamedLevelBeLoaded(winSceneName))
+            ? winSceneName
+            : "Menu";
+
+        intro.PlaySceneTransition(targetScene, "VICTORY!", "YOU CONQUERED THE DUNGEON");
+    }
+
+    // ฟังก์ชันเมื่อจบเวฟ
     void OnWaveClear()
     {
         if (BuffManager.instance != null) BuffManager.instance.OnWaveEnded();
@@ -288,13 +356,9 @@ public class WaveManager : MonoBehaviour
         isWaitingForReward = false;
 
         if (currentWave < totalWaves)
-        {
             StartCoroutine(StartNextWave());
-        }
         else if (!isBossSpawned)
-        {
             StartCoroutine(SpawnBoss());
-        }
     }
 
     // 🌟 พอผ่านบอสตัวแรกแล้วเข้าประตู จะเริ่มลูป Endless โดยบังคับใช้ Normal Enemies คละกันยาวๆ
@@ -304,15 +368,58 @@ public class WaveManager : MonoBehaviour
         if (currentShopInstance != null) Destroy(currentShopInstance);
         if (currentPortalInstance != null) Destroy(currentPortalInstance);
 
-        
         // ✅ ให้เป้าหมายเวฟของบอสตัวถัดไป ขยับออกไปอีก 3 เวฟ
         totalWaves = currentWave + 3;
+        currentWaveInRoom = 0;
 
         isBossSpawned = false;
         isWaitingForReward = false;
+        isSpawning = true; // ล็อกไม่ให้ Update() นับว่าจบเวฟระหว่างเล่นอินโทร
         hasClearedFirstBoss = true;
         loopCount++;
 
-        StartCoroutine(StartNextWave());
+        RoomTransitionIntro intro = RoomTransitionIntro.instance;
+        if (intro == null)
+        {
+            GameObject introObj = new GameObject("RoomTransitionIntro");
+            intro = introObj.AddComponent<RoomTransitionIntro>();
+        }
+
+        if (loadNextSceneOnWarp)
+        {
+            string targetScene = nextRoomSceneName;
+            if (string.IsNullOrEmpty(targetScene))
+            {
+                string currentScene = SceneManager.GetActiveScene().name;
+                targetScene = currentScene.Equals("map1", System.StringComparison.OrdinalIgnoreCase) ? "map2" : "map1";
+            }
+
+            bool goingToMap2 = targetScene.Equals("map2", System.StringComparison.OrdinalIgnoreCase);
+            string title = goingToMap2 ? room2Title : room1Title;
+            string subtitle = goingToMap2 ? room2Subtitle : room1Subtitle;
+
+            intro.PlaySceneTransition(targetScene, title, subtitle);
+            return;
+        }
+
+        bool enteringRoom2 = UseRoom2Pools();
+        string loopTitle = enteringRoom2 ? room2Title : room1Title;
+        string loopSubtitle = enteringRoom2 ? room2Subtitle : room1Subtitle;
+
+        intro.PlayIntro(
+            loopTitle,
+            loopSubtitle,
+            onMidpoint: () =>
+            {
+                if (room2SnowfallObject != null)
+                {
+                    room2SnowfallObject.SetActive(enteringRoom2);
+                }
+            },
+            onComplete: () =>
+            {
+                StartCoroutine(StartNextWave());
+            }
+        );
     }
 }

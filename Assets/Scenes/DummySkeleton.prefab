@@ -40,7 +40,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: -0.74, y: 2.04}
+  m_AnchoredPosition: {x: 0.5, y: 2.04}
   m_SizeDelta: {x: 150, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &1374614519963580475
@@ -279,17 +279,22 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
+  sweetSpotDistance: 6
+  retreatDistance: 3
   attackRange: 0
   dashForce: 0
   jumpForce: 0
   dashTime: 0
   attackCooldown: 0
   maxHealth: 100
+  currentHealth: 0
   isBroken: 0
   breakDuration: 2
   knockbackForce: 5
   knockbackUpward: 3
   knockbackTime: 0.3
+  isDynamicPuzzle: 0
+  shuffleTime: 3
   requiredRecipe: 
   puzzleCanvas: {fileID: 3249435790352624734}
   puzzleSlots:
@@ -308,7 +313,7 @@ MonoBehaviour:
   - {fileID: 2775678723760842178, guid: ade50805a5ec1224fbfaf2263f50c65d, type: 3}
   dropChance: 0
   soulPrefab: {fileID: 8376125546898566822, guid: bacb3f3616533d848a35ea1ab2b31edd, type: 3}
-  soulAmount: 50
+  soulAmount: 10
   audioSource: {fileID: 0}
   hurtSound: {fileID: 0}
   deathSound: {fileID: 0}

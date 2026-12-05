@@ -11,6 +11,7 @@ TagManager:
   - Boss
   - Bullet
   - Npc
+  - BGM
   layers:
   - Default
   - TransparentFX
